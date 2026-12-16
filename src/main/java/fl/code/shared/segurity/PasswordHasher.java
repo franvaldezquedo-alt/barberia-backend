@@ -1,4 +1,4 @@
-package fl.code.modules.auth.segurity;
+package fl.code.shared.segurity;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 import jakarta.enterprise.context.ApplicationScoped;

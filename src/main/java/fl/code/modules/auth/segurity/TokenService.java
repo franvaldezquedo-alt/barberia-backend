@@ -21,8 +21,8 @@ public class TokenService {
   public String generate(User user) {
     JwtClaimsBuilder builder = Jwt.issuer(issuer)
           .subject(String.valueOf(user.getId()))
-          .upn(user.getUser())
-          .groups(Set.of(user.getRole()))
+          .upn(user.getMail())
+          .groups(Set.of(user.getRole().getCode()))
           .claim("name", user.getName())
           .expiresIn(Duration.ofMinutes(durationMinutes));
 

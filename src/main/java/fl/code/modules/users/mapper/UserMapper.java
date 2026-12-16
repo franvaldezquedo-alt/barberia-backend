@@ -1,6 +1,7 @@
 package fl.code.modules.users.mapper;
 
 import fl.code.modules.auth.dtos.response.UserResponse;
+import fl.code.modules.roles.model.Role;
 import fl.code.modules.users.model.NewUser;
 import fl.code.modules.users.model.User;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -8,22 +9,28 @@ import java.time.OffsetDateTime;
 
 @ApplicationScoped
 public class UserMapper {
-  public User toEntity(NewUser cmd, String passwordHash, OffsetDateTime now) {
-    User u = new User();
-    u.setBarberId(cmd.barberiaId());
-    u.setUser(cmd.username());
-    u.setMail(cmd.mail());
-    u.setName(cmd.name());
-    u.setRole(cmd.role());
-    u.setPasswordHash(passwordHash);
-    u.setActive(true);
-    u.setFailedAttempts((short) 0);
-    u.setCreatedAt(now);
-    u.setUpdatedAt(now);
-    return u;
+  public User toEntity(NewUser cmd, Role role, String passwordHash, OffsetDateTime now) {
+    return User.builder()
+          .barberId(cmd.barberiaId())
+          .phone(cmd.phone())
+          .mail(cmd.mail())
+          .name(cmd.name())
+          .role(role)
+          .passwordHash(passwordHash)
+          .active(true)
+          .createdAt(now)
+          .updatedAt(now)
+          .build();
   }
 
   public UserResponse toResponse(User u) {
-    return new UserResponse(u.getId(), u.getUser(), u.getMail(), u.getName(), u.getRole(), u.getActive());
+    return UserResponse.builder()
+          .id(u.getId())
+          .username(u.getPhone())
+          .mail(u.getMail())
+          .name(u.getName())
+          .role(u.getRole().getCode())
+          .active(u.getActive())
+          .build();
   }
 }

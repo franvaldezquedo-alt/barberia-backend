@@ -1,17 +1,14 @@
 package fl.code.modules.auth.resource;
 
-import fl.code.modules.auth.dtos.request.ChangePasswordRequest;
 import fl.code.modules.auth.dtos.request.LoginRequest;
-import fl.code.modules.auth.dtos.response.TokenResponse;
 import fl.code.modules.auth.service.IAuthService;
-import fl.code.modules.users.dtos.RegisterClientRequest;
-import fl.code.modules.users.service.UserService;
-import io.quarkus.security.Authenticated;
-import jakarta.annotation.security.*;
+import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.*;
-import jakarta.ws.rs.core.*;
-import org.eclipse.microprofile.jwt.JsonWebToken;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
 
 @Path("/api/auth")
 @Produces(MediaType.APPLICATION_JSON)
@@ -19,33 +16,16 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 public class AuthResource {
 
   private final IAuthService service;
-  private final UserService userService;
-  private final JsonWebToken jwt;
 
-  public AuthResource(IAuthService service, UserService userService, JsonWebToken jwt) {
+  public AuthResource(IAuthService service) {
     this.service = service;
-    this.userService = userService;
-    this.jwt = jwt;
   }
 
-  @POST @Path("/login")
-  @PermitAll
-  public TokenResponse login(@Valid LoginRequest req) {
-    return service.login(req);
-  }
-
-  @PUT @Path("/users/me/password")
-  @Authenticated
-  public Response changePassword(@Valid ChangePasswordRequest req) {
-    userService.changePassword(Long.valueOf(jwt.getSubject()), req);
-    return Response.noContent().build();
-  }
   @POST
-  @Path("/register")
+  @Path("/login")
+  @Produces(MediaType.TEXT_PLAIN)
   @PermitAll
-  public Response register(@Valid RegisterClientRequest req) {
-    return Response.status(Response.Status.CREATED)
-          .entity(service.registerClient(req))
-          .build();
+  public String login(@Valid LoginRequest req) {
+    return service.login(req).accessToken();
   }
 }

@@ -1,7 +1,10 @@
 package fl.code.modules.users.model;
 
+import lombok.Builder;
+
+@Builder
 public record NewUser(
-      String username,
+      String phone,
       String mail,
       String password,
       String name,
@@ -9,13 +12,13 @@ public record NewUser(
       Long barberiaId
 ) {
   public NewUser {
-    username = lower(username);
-    mail = lower(mail);
+    phone = normalize(phone);
+    mail = normalize(mail);
     name = name == null ? null : name.trim();
     role = role == null ? null : role.trim().toUpperCase();
   }
 
-  private static String lower(String s) {
-    return s == null ? null : s.trim().toLowerCase();
+  private static String normalize(String value) {
+    return value == null ? null : value.trim().toLowerCase();
   }
 }

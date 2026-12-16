@@ -12,7 +12,8 @@ public class UserRepository implements PanacheRepositoryBase<User, Long> {
     return find("mail", email).firstResultOptional();
   }
 
-  public boolean existsByUsernameOrMail(String username, String mail) {
-    return count("user = ?1 or mail = ?2", username, mail) > 0;
+  public boolean existsByPhoneOrMail(String phone, String mail) {
+    return count("phone = ?1 or mail = ?2", phone, mail) > 0;
   }
+
 }
