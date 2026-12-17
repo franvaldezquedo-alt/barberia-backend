@@ -4,14 +4,18 @@ import fl.code.modules.barbershop.model.Barbershop;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.util.List;
+import java.util.Optional;
+
 @ApplicationScoped
 public class BarbershopRepository implements PanacheRepositoryBase<Barbershop, Long> {
 
-  public boolean existsBySlug(String slug) {
-    return count("slug", slug) > 0;
+  public List<Barbershop> findActive() {
+    return list("active", true);
   }
 
-  public boolean existsBySlugAndIdNot(String slug, Long id) {
-    return count("slug = ?1 and id <> ?2", slug, id) > 0;
+  public Optional<Barbershop> findActiveById(Long id) {
+    return find("id = ?1 and active = true", id).firstResultOptional();
   }
+
 }

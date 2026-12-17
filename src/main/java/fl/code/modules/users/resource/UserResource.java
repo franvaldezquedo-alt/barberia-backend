@@ -6,6 +6,7 @@ import fl.code.modules.users.dtos.CreateBarberRequest;
 import fl.code.modules.users.dtos.RegisterClientRequest;
 import fl.code.modules.users.service.impl.ClientRegistrationService;
 import fl.code.modules.users.service.impl.StaffService;
+import fl.code.shared.response.ApiResponse;
 import fl.code.shared.segurity.CurrentUser;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -14,8 +15,10 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
 
 @Path("/api/users")
 @Produces(MediaType.APPLICATION_JSON)
@@ -35,22 +38,22 @@ public class UserResource {
   @POST
   @Path("/register")
   @PermitAll
-  public Response register(@Valid RegisterClientRequest req) {
-    return created(clients.register(req));
+  public Response register(@Valid RegisterClientRequest req, @Context UriInfo uri) {
+    return ApiResponse.created("Usuario registrado correctamente", clients.register(req), uri);
   }
 
   @POST
   @Path("/admin-barbershop")
   @RolesAllowed("ADMINISTRATOR")
-  public Response createAdmin(@Valid CreateAdminBarbershopRequest req) {
-    return created(staff.createAdmin(req));
+  public Response createAdmin(@Valid CreateAdminBarbershopRequest req, @Context UriInfo uri) {
+    return ApiResponse.created("Administrador de barbería creado correctamente", staff.createAdmin(req), uri);
   }
 
   @POST
   @Path("/barbers")
   @RolesAllowed("ADMIN_BARBERSHOP")
-  public Response createBarber(@Valid CreateBarberRequest req) {
-    return created(staff.createBarber(req, currentUser.barbershopId()));
+  public Response createBarber(@Valid CreateBarberRequest req, @Context UriInfo uri) {
+    return ApiResponse.created("Peluquero creado correctamente", staff.createBarber(req, currentUser.barbershopId()), uri);
   }
 
   private static Response created(UserResponse user) {

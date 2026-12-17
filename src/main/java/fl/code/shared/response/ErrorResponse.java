@@ -1,4 +1,4 @@
-package fl.code.shared.error;
+package fl.code.shared.response;
 
 import java.time.Instant;
 import java.util.List;

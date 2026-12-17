@@ -1,8 +1,8 @@
 package fl.code.shared.exceptions;
 
 import fl.code.shared.error.ErrorCode;
-import fl.code.shared.error.ErrorResponse;
-import fl.code.shared.error.ErrorResponse.FieldError;
+import fl.code.shared.response.ErrorResponse;
+import fl.code.shared.response.ErrorResponse.FieldError;
 import io.quarkus.security.AuthenticationFailedException;
 import io.quarkus.security.ForbiddenException;
 import io.quarkus.security.UnauthorizedException;
