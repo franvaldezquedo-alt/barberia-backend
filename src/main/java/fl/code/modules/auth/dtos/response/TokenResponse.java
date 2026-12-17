@@ -1,6 +1,3 @@
 package fl.code.modules.auth.dtos.response;
 
-import lombok.Builder;
-
-@Builder
-public record TokenResponse(String accessToken) {}
+public record TokenResponse(String accessToken, String refreshToken, long expiresIn) {}

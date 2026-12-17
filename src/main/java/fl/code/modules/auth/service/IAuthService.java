@@ -6,5 +6,7 @@ import fl.code.modules.users.model.User;
 
 public interface IAuthService {
   TokenResponse login(LoginRequest req);
-  TokenResponse emitirToken(User user);
+  TokenResponse refresh(String refreshToken);
+  void logout(String refreshToken);
+
 }

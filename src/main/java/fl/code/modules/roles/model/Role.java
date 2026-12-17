@@ -17,7 +17,7 @@ public class Role {
   @Column(name = "id_role")
   private Short id;
 
-  @Column(name = "code_role", nullable = false)
+  @Column(name = "code_role", nullable = false, unique = true)
   private String code;
 
   @Column(name = "name_role", nullable = false)

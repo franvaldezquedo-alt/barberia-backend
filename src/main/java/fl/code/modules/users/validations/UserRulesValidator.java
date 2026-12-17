@@ -1,29 +1,23 @@
 package fl.code.modules.users.validations;
 
-import fl.code.modules.roles.model.Role;
 import fl.code.modules.users.model.NewUser;
+import fl.code.shared.exceptions.BusinessException;
+import fl.code.shared.error.ErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.ws.rs.BadRequestException;
-import java.util.regex.Pattern;
 
+/** Reglas que dependen del rol. El formato de los campos se valida en los DTOs. */
 @ApplicationScoped
 public class UserRulesValidator {
-  private static final Pattern CELULAR = Pattern.compile("^9[0-9]{8}$");
 
-  public void validate(NewUser u, Role role) {
-    if ("CLIENTE".equals(role.getCode()) && !CELULAR.matcher(u.phone()).matches()) {
-      throw new BadRequestException("Para clientes, el teléfono debe tener 9 dígitos y empezar con 9");
-    }
-    validarBarberia(role.getCode(), u.barberiaId());
-  }
+  public void validate(NewUser user) {
+    boolean requires = user.role().requiresBarbershop();
+    boolean has = user.barbershopId() != null;
 
-  private void validarBarberia(String role, Long barberiaId) {
-    boolean requiere = "ADMIN_BARBERSHOP".equals(role) || "BARBER".equals(role);
-    if (requiere && barberiaId == null) {
-      throw new BadRequestException("El rol " + role + " requiere barberiaId");
+    if (requires && !has) {
+      throw new BusinessException(ErrorCode.BARBERSHOP_REQUIRED);
     }
-    if (!requiere && barberiaId != null) {
-      throw new BadRequestException("El rol " + role + " no debe tener barberiaId");
+    if (!requires && has) {
+      throw new BusinessException(ErrorCode.BARBERSHOP_NOT_ALLOWED);
     }
   }
 }

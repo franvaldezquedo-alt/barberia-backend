@@ -1,7 +1,10 @@
 package fl.code.modules.auth.resource;
 
 import fl.code.modules.auth.dtos.request.LoginRequest;
+import fl.code.modules.auth.dtos.request.RefreshRequest;
+import fl.code.modules.auth.dtos.response.TokenResponse;
 import fl.code.modules.auth.service.IAuthService;
+import fl.code.modules.auth.service.impl.AuthService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -13,6 +16,7 @@ import jakarta.ws.rs.core.MediaType;
 @Path("/api/auth")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@PermitAll
 public class AuthResource {
 
   private final IAuthService service;
@@ -23,9 +27,19 @@ public class AuthResource {
 
   @POST
   @Path("/login")
-  @Produces(MediaType.TEXT_PLAIN)
-  @PermitAll
-  public String login(@Valid LoginRequest req) {
-    return service.login(req).accessToken();
+  public TokenResponse login(@Valid LoginRequest req) {
+    return service.login(req);
+  }
+
+  @POST
+  @Path("/refresh")
+  public TokenResponse refresh(@Valid RefreshRequest req) {
+    return service.refresh(req.refreshToken());
+  }
+
+  @POST
+  @Path("/logout")
+  public void logout(@Valid RefreshRequest req) {
+    service.logout(req.refreshToken());
   }
 }

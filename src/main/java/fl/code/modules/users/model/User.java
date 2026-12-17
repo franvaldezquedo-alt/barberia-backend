@@ -1,7 +1,6 @@
 package fl.code.modules.users.model;
 
 import fl.code.modules.roles.model.Role;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,22 +9,22 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.OffsetDateTime;
 
+/** Sin setters: el estado solo cambia con métodos que dicen qué está pasando. */
 @Entity
 @Table(name = "users")
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
-@Setter
-public class User extends PanacheEntityBase {
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,9 +32,9 @@ public class User extends PanacheEntityBase {
     private Long id;
 
     @Column(name = "id_barbershop")
-    private Long barberId;
+    private Long barbershopId;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "id_role", nullable = false)
     private Role role;
 
@@ -52,14 +51,23 @@ public class User extends PanacheEntityBase {
     private String name;
 
     @Column(name = "is_active_user", nullable = false)
-    private Boolean active;
+    private boolean active;
 
-    @Column(name = "last_access_user", columnDefinition = "timestamptz")
+    @Column(name = "last_access_user")
     private OffsetDateTime lastAccess;
 
-    @Column(name = "created_at", nullable = false, columnDefinition = "timestamptz")
+    @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
-    @Column(name = "updated_at", nullable = false, columnDefinition = "timestamptz")
+    @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
+
+    public void changePassword(String newHash, OffsetDateTime now) {
+        this.passwordHash = newHash;
+        this.updatedAt = now;
+    }
+
+    public void registerAccess(OffsetDateTime now) {
+        this.lastAccess = now;
+    }
 }

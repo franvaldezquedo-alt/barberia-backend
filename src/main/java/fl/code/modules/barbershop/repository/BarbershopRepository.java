@@ -5,7 +5,7 @@ import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
-public class BarberiaRepository implements PanacheRepositoryBase<Barbershop, Long> {
+public class BarbershopRepository implements PanacheRepositoryBase<Barbershop, Long> {
 
   public boolean existsBySlug(String slug) {
     return count("slug", slug) > 0;

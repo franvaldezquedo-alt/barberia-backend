@@ -1,24 +1,29 @@
 package fl.code.modules.users.model;
 
+import fl.code.modules.roles.model.RoleCode;
 import lombok.Builder;
 
+/** Comando interno para crear cualquier tipo de usuario, con los datos ya normalizados. */
 @Builder
 public record NewUser(
       String phone,
       String mail,
       String password,
       String name,
-      String role,
-      Long barberiaId
+      RoleCode role,
+      Long barbershopId
 ) {
   public NewUser {
-    phone = normalize(phone);
-    mail = normalize(mail);
-    name = name == null ? null : name.trim();
-    role = role == null ? null : role.trim().toUpperCase();
+    phone = trim(phone);
+    mail = normalizeMail(mail);
+    name = trim(name);
   }
 
-  private static String normalize(String value) {
-    return value == null ? null : value.trim().toLowerCase();
+  public static String normalizeMail(String mail) {
+    return mail == null ? null : mail.trim().toLowerCase();
+  }
+
+  private static String trim(String value) {
+    return value == null ? null : value.trim();
   }
 }
