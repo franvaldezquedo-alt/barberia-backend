@@ -5,9 +5,11 @@ import fl.code.shared.exceptions.BusinessException;
 import fl.code.shared.error.ErrorCode;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceException;
 import org.hibernate.exception.ConstraintViolationException;
 
+import java.util.List;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -18,6 +20,18 @@ public class UserRepository implements PanacheRepositoryBase<User, Long> {
 
   public Optional<User> findByMail(String mail) {
     return find("mail", mail).firstResultOptional();
+  }
+
+  public List<User> findActiveBarbersByBarbershopId(Long barbershopId) {
+    return list("barbershopId = ?1 and role.code = ?2 and active = true order by name",
+          barbershopId, "BARBER");
+  }
+
+  public Optional<User> findActiveBarberForBooking(Long barberId, Long barbershopId) {
+    return find("id = ?1 and barbershopId = ?2 and role.code = ?3 and active = true",
+          barberId, barbershopId, "BARBER")
+          .withLock(LockModeType.PESSIMISTIC_WRITE)
+          .firstResultOptional();
   }
 
   public boolean existsByPhoneOrMail(String phone, String mail) {

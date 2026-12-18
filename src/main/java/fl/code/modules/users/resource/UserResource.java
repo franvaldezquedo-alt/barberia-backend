@@ -11,9 +11,12 @@ import fl.code.shared.segurity.CurrentUser;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
@@ -40,6 +43,15 @@ public class UserResource {
   @PermitAll
   public Response register(@Valid RegisterClientRequest req, @Context UriInfo uri) {
     return ApiResponse.created("Usuario registrado correctamente", clients.register(req), uri);
+  }
+
+  @GET
+  @Path("/barbers/{barbershopId}")
+  @PermitAll
+  public Response findActiveBarbers(@PathParam("barbershopId") @Positive Long barbershopId,
+                                    @Context UriInfo uri) {
+    return ApiResponse.ok("Barberos activos de la barbería",
+          staff.findActiveBarbers(barbershopId), uri);
   }
 
   @POST
